@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\Services\CollectionServiceInterface;
+use App\Contracts\Services\ProductServiceInterface;
+use App\Services\CollectionService;
+use App\Services\ProductService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(ProductServiceInterface::class, ProductService::class);
+        $this->app->bind(CollectionServiceInterface::class, CollectionService::class);
     }
 
     /**
