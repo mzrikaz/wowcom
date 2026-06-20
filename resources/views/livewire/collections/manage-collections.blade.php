@@ -56,6 +56,7 @@
                     </flux:table.cell>
                     <flux:table.cell>
                         <div class="flex items-center justify-end gap-2">
+                            <flux:button variant="ghost" size="sm" icon="squares-plus" :href="route('collections.products', $collection)" />
                             <flux:button variant="ghost" size="sm" icon="pencil-square" wire:click="editCollection('{{ $collection->id }}')" />
                             <flux:button variant="ghost" size="sm" icon="trash" wire:click="confirmDeleteCollection('{{ $collection->id }}')" />
                         </div>

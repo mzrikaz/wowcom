@@ -93,7 +93,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <flux:input wire:model="form.name" :label="__('Name')" required autofocus />
+                <flux:input wire:model.live.blur="form.name" :label="__('Name')" required autofocus />
                 <flux:input wire:model="form.slug" :label="__('Slug')" required />
             </div>
 
