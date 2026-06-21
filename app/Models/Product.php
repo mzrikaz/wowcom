@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property string $id
@@ -55,11 +56,33 @@ class Product extends Model
     }
 
     /**
+     * Get image paths resolved to public URLs.
+     *
+     * @return array<string>
+     */
+    public function getImageUrlsAttribute(): array
+    {
+        return collect($this->images ?? [])
+            ->map(fn (string $path) => str_starts_with($path, 'http') ? $path : Storage::disk('public')->url($path))
+            ->all();
+    }
+
+    /**
      * Get the collections this product belongs to.
      */
     public function collections(): BelongsToMany
     {
         return $this->belongsToMany(Collection::class)
-            ->withPivot('sort_order');
+            ->withPivot('sort_order', 'is_primary');
+    }
+
+    /**
+     * Get the primary collection for this product.
+     */
+    public function primaryCollection(): BelongsToMany
+    {
+        return $this->belongsToMany(Collection::class)
+            ->withPivot('sort_order', 'is_primary')
+            ->wherePivot('is_primary', true);
     }
 }

@@ -24,7 +24,7 @@
                         <div class="flex items-center gap-3 flex-1 min-w-0">
                             <div class="size-8 rounded shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
                                 @if ($product->images)
-                                    <img src="{{ $product->images[0] }}" class="w-full h-full object-cover" alt="">
+                                    <img src="{{ $product->image_urls[0] }}" class="w-full h-full object-cover" alt="">
                                 @endif
                             </div>
                             <div class="min-w-0">
@@ -64,7 +64,7 @@
                     <flux:table.cell class="flex items-center gap-3">
                         <div class="size-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 shrink-0">
                             @if ($product->images)
-                                <img src="{{ $product->images[0] }}" class="w-full h-full object-cover" alt="{{ $product->name }}">
+                                <img src="{{ $product->image_urls[0] }}" class="w-full h-full object-cover" alt="{{ $product->name }}">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-zinc-400">
                                     <flux:icon.photo class="size-5" />

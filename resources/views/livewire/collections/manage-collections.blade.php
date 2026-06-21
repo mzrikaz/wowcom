@@ -28,8 +28,8 @@
                 <flux:table.row :key="$collection->id">
                     <flux:table.cell class="flex items-center gap-3">
                         <div class="size-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 shrink-0">
-                            @if ($collection->image)
-                                <img src="{{ $collection->image }}" class="w-full h-full object-cover" alt="{{ $collection->name }}">
+                            @if ($collection->image_url)
+                                <img src="{{ $collection->image_url }}" class="w-full h-full object-cover" alt="{{ $collection->name }}">
                             @else
                                 <div class="w-full h-full flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 text-zinc-400 dark:text-zinc-500">
                                     <flux:icon.folder class="size-5" />
@@ -96,7 +96,14 @@
             </flux:select>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <flux:input wire:model="form.image" :label="__('Image URL')" placeholder="https://example.com/image.jpg" />
+                <flux:input type="file" wire:model="uploadedImage" accept="image/*" :label="__('Image')" />
+                @error('uploadedImage') <flux:error>{{ $message }}</flux:error> @enderror
+                @if ($form->image)
+                    <div class="mt-2 flex items-center gap-3">
+                        <img src="{{ $form->image }}" class="size-12 rounded object-cover" alt="">
+                        <button type="button" wire:click="$set('form.image', null)" class="text-xs text-red-500 hover:underline">{{ __('Remove') }}</button>
+                    </div>
+                @endif
                 <flux:input type="number" wire:model="form.sort_order" :label="__('Sort Order')" required min="0" />
             </div>
 

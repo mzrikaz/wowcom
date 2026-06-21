@@ -28,6 +28,11 @@ class ProductForm extends Form
 
     public int $stock_quantity = 0;
 
+    /** @var array<string> */
+    public array $collectionIds = [];
+
+    public ?string $primaryCollectionId = null;
+
     /**
      * Get validation rules.
      */
@@ -81,6 +86,8 @@ class ProductForm extends Form
         $this->sale_price = (string) $product->sale_price;
         $this->regular_price = $product->regular_price !== null ? (string) $product->regular_price : '';
         $this->stock_quantity = $product->stock_quantity;
+        $this->collectionIds = $product->collections()->pluck('collections.id')->all();
+        $this->primaryCollectionId = $product->collections()->wherePivot('is_primary', true)->value('collections.id');
     }
 
     /**
@@ -91,6 +98,8 @@ class ProductForm extends Form
         $data = $this->getValidatedData();
 
         $product = app(ProductServiceInterface::class)->create($data);
+
+        $this->syncCollections($product);
 
         $this->reset();
 
@@ -106,8 +115,37 @@ class ProductForm extends Form
 
         $product = app(ProductServiceInterface::class)->update($this->product, $data);
 
+        $this->syncCollections($product);
+
         $this->reset();
 
         return $product;
+    }
+
+    /**
+     * Build pivot sync data with is_primary flag.
+     *
+     * @return array<string, array<string, bool>>
+     */
+    protected function buildCollectionSyncData(): array
+    {
+        return collect($this->collectionIds)
+            ->mapWithKeys(fn (string $id) => [
+                $id => ['is_primary' => $id === $this->primaryCollectionId],
+            ])
+            ->all();
+    }
+
+    /**
+     * Sync collections, clearing is_primary first to avoid unique constraint violations.
+     */
+    public function syncCollections(Product $product): void
+    {
+        // Clear existing primary before syncing to prevent unique index conflict
+        $product->collections()->newPivotStatement()
+            ->where('product_id', $product->id)
+            ->update(['is_primary' => false]);
+
+        $product->collections()->sync($this->buildCollectionSyncData());
     }
 }

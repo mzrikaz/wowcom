@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Collections;
 
+use App\Actions\ImageUploadAction;
 use App\Contracts\Services\CollectionServiceInterface;
 use App\Livewire\Forms\CollectionForm;
 use App\Models\Collection;
@@ -10,13 +11,15 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Title('Manage Collections')]
 class ManageCollections extends Component
 {
-    use WithPagination;
+    use WithFileUploads, WithPagination;
 
     public CollectionForm $form;
 
@@ -31,6 +34,9 @@ class ManageCollections extends Component
     public bool $showingDeleteModal = false;
 
     public ?string $deletingCollectionId = null;
+
+    #[Validate('nullable|image|max:10240')]
+    public mixed $uploadedImage = null;
 
     /**
      * Get the collection service instance.
@@ -77,6 +83,7 @@ class ManageCollections extends Component
     public function createCollection(): void
     {
         $this->form->reset();
+        $this->uploadedImage = null;
         $this->showingCollectionModal = true;
     }
 
@@ -87,14 +94,19 @@ class ManageCollections extends Component
     {
         $this->form->reset();
         $this->form->setCollection($collection);
+        $this->uploadedImage = null;
         $this->showingCollectionModal = true;
     }
 
     /**
      * Save the collection (create or update).
      */
-    public function saveCollection(): void
+    public function saveCollection(ImageUploadAction $action): void
     {
+        if ($this->uploadedImage) {
+            $this->form->image = $action->execute($this->uploadedImage, 'collections');
+        }
+
         $isUpdate = $this->form->collection !== null;
 
         if ($isUpdate) {

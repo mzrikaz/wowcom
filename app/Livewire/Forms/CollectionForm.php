@@ -33,7 +33,7 @@ class CollectionForm extends Form
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|alpha_dash|unique:collections,slug'.($collectionId ? ",$collectionId,id" : ''),
             'description' => 'nullable|string',
-            'image' => 'nullable|string|url',
+            'image' => 'nullable|string',
             'parent_id' => 'nullable|exists:collections,id',
             'sort_order' => 'required|integer|min:0',
         ];

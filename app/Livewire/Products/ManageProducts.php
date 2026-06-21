@@ -2,21 +2,25 @@
 
 namespace App\Livewire\Products;
 
+use App\Actions\ImageUploadAction;
 use App\Contracts\Services\ProductServiceInterface;
 use App\Livewire\Forms\ProductForm;
+use App\Models\Collection;
 use App\Models\Product;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Title('Manage Products')]
 class ManageProducts extends Component
 {
-    use WithPagination;
+    use WithFileUploads, WithPagination;
 
     public ProductForm $form;
 
@@ -32,7 +36,8 @@ class ManageProducts extends Component
 
     public ?string $deletingProductId = null;
 
-    public string $newImageUrl = '';
+    #[Validate(['uploadedImages.*' => 'image|max:10240'])]
+    public array $uploadedImages = [];
 
     /**
      * Get the product service instance.
@@ -79,7 +84,7 @@ class ManageProducts extends Component
     public function createProduct(): void
     {
         $this->form->reset();
-        $this->newImageUrl = '';
+        $this->uploadedImages = [];
         $this->showingProductModal = true;
     }
 
@@ -90,7 +95,7 @@ class ManageProducts extends Component
     {
         $this->form->reset();
         $this->form->setProduct($product);
-        $this->newImageUrl = '';
+        $this->uploadedImages = [];
         $this->showingProductModal = true;
     }
 
@@ -135,19 +140,18 @@ class ManageProducts extends Component
     }
 
     /**
-     * Add a new image URL to the product.
+     * Upload and process selected images.
      */
-    public function addImage(): void
+    public function uploadImages(ImageUploadAction $action): void
     {
-        $this->validate([
-            'newImageUrl' => 'required|url',
-        ], [
-            'newImageUrl.url' => __('Please enter a valid image URL.'),
-            'newImageUrl.required' => __('The image URL field is required.'),
-        ]);
+        $this->validateOnly('uploadedImages');
 
-        $this->form->images[] = $this->newImageUrl;
-        $this->newImageUrl = '';
+        foreach ($this->uploadedImages as $file) {
+            $path = $action->execute($file, 'products');
+            $this->form->images[] = $path;
+        }
+
+        $this->uploadedImages = [];
     }
 
     /**
@@ -175,6 +179,7 @@ class ManageProducts extends Component
 
         return view('livewire.products.manage-products', [
             'products' => $products,
+            'collections' => Collection::orderBy('name')->get(['id', 'name']),
         ]);
     }
 }

@@ -30,7 +30,7 @@
                     <flux:table.cell class="flex items-center gap-3">
                         <div class="size-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 shrink-0">
                             @if ($product->images && count($product->images) > 0)
-                                <img src="{{ $product->images[0] }}" class="w-full h-full object-cover" alt="{{ $product->name }}">
+                                <img src="{{ $product->image_urls[0] }}" class="w-full h-full object-cover" alt="{{ $product->name }}">
                             @else
                                 <div class="w-full h-full flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 text-zinc-400 dark:text-zinc-500">
                                     <flux:icon.photo class="size-5" />
@@ -109,7 +109,34 @@
 
             <flux:textarea wire:model="form.short_description" :label="__('Short Description')" rows="2" />
 
-            <flux:textarea wire:model="form.description" :label="__('Description')" rows="4" />
+            <div
+                x-data="{
+                    value: @entangle('form.description'),
+                    init() {
+                        this.$refs.editor.addEventListener('trix-initialize', () => {
+                            if (this.value) {
+                                this.$refs.editor.editor.loadHTML(this.value)
+                            }
+                        })
+                        this.$refs.editor.addEventListener('trix-change', () => {
+                            this.value = this.$refs.editor.value
+                        })
+                        this.$watch('value', val => {
+                            if (this.$refs.editor.value !== val) {
+                                this.$refs.editor.editor.loadHTML(val ?? '')
+                            }
+                        })
+                    }
+                }"
+            >
+                <flux:label>{{ __('Description') }}</flux:label>
+                <input id="trix-description" type="hidden">
+                <trix-editor
+                    x-ref="editor"
+                    input="trix-description"
+                    class="mt-1 block w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                ></trix-editor>
+            </div>
 
             <!-- Product Images -->
             <div class="space-y-3">
@@ -119,7 +146,7 @@
                     <div class="grid grid-cols-4 gap-3">
                         @foreach ($form->images as $index => $imageUrl)
                             <div class="relative group aspect-square border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-800">
-                                <img src="{{ $imageUrl }}" class="w-full h-full object-cover" alt="{{ __('Product image') }}">
+                                <img src="{{ Storage::disk('public')->url($imageUrl) }}" class="w-full h-full object-cover" alt="{{ __('Product image') }}">
                                 <button type="button" wire:click="removeImage({{ $index }})" class="absolute top-1 right-1 p-1 bg-red-600 hover:bg-red-700 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                                     <flux:icon.x-mark class="size-3" />
                                 </button>
@@ -132,11 +159,36 @@
 
                 <div class="flex gap-2 items-end">
                     <div class="flex-1">
-                        <flux:input wire:model="newImageUrl" placeholder="https://example.com/image.jpg" :label="__('Add Image by URL')" />
+                        <flux:input type="file" wire:model="uploadedImages" multiple accept="image/*" :label="__('Upload Images')" />
                     </div>
-                    <flux:button type="button" wire:click="addImage" icon="plus">{{ __('Add') }}</flux:button>
+                    <flux:button type="button" wire:click="uploadImages" icon="arrow-up-tray" wire:loading.attr="disabled">{{ __('Upload') }}</flux:button>
                 </div>
+                <div wire:loading wire:target="uploadedImages,uploadImages" class="text-xs text-zinc-500">{{ __('Processing…') }}</div>
+                @error('uploadedImages.*') <flux:error>{{ $message }}</flux:error> @enderror
             </div>
+
+            @if ($collections->isNotEmpty())
+                <div class="space-y-2">
+                    <flux:label>{{ __('Collections') }}</flux:label>
+                    <div class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-700 p-3">
+                        @foreach ($collections as $collection)
+                            <div class="flex items-center gap-2 text-sm group">
+                                <label class="flex items-center gap-2 flex-1 cursor-pointer">
+                                    <flux:checkbox wire:model="form.collectionIds" value="{{ $collection->id }}" />
+                                    <span>{{ $collection->name }}</span>
+                                </label>
+                                @if (in_array($collection->id, $form->collectionIds))
+                                    @if ($form->primaryCollectionId === $collection->id)
+                                        <span class="text-xs text-amber-500 font-medium shrink-0">★ {{ __('Primary') }}</span>
+                                    @else
+                                        <button type="button" wire:click="$set('form.primaryCollectionId', '{{ $collection->id }}')" class="text-xs text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hidden group-hover:inline shrink-0">{{ __('Make primary') }}</button>
+                                    @endif
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
             <div class="flex gap-3 justify-end">
                 <flux:button variant="outline" wire:click="$set('showingProductModal', false)">{{ __('Cancel') }}</flux:button>
