@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\PayHereNotifyController;
+use App\Livewire\Checkout;
 use App\Livewire\CollectionPage;
 use App\Livewire\Collections\ManageCollectionProducts;
 use App\Livewire\Collections\ManageCollections;
+use App\Livewire\OrderConfirmation;
 use App\Livewire\ProductPage;
 use App\Livewire\Products\ManageProducts;
 use App\Livewire\Storefront;
@@ -11,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', Storefront::class)->name('home');
 Route::get('/products/{slug}', ProductPage::class)->name('products.show');
 Route::get('/collections/{path}', CollectionPage::class)->name('collections.show')->where('path', '.+');
+Route::post('/payhere/notify', PayHereNotifyController::class)->name('payhere.notify');
+Route::get('/checkout', Checkout::class)->name('checkout');
+Route::get('/checkout/payhere/return', fn () => redirect()->route('home'))->name('checkout.payhere.return');
+Route::get('/checkout/payhere/cancel', fn () => redirect()->route('checkout'))->name('checkout.payhere.cancel');
+Route::get('/orders/{orderNumber}', OrderConfirmation::class)->name('orders.show');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () {
     Route::view('/', 'dashboard')->name('dashboard');

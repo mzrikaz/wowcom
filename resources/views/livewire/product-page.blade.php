@@ -105,6 +105,15 @@
                 @endif
             </div>
 
+            @if ($product->stock_quantity > 0)
+                <button
+                    wire:click="$dispatch('add-to-cart', { productId: '{{ $product->id }}', quantity: 1 })"
+                    class="w-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium py-3 rounded-lg hover:opacity-90 transition"
+                >
+                    {{ __('Add to Cart') }}
+                </button>
+            @endif
+
             @if ($product->description)
                 <div class="border-t border-zinc-200 dark:border-zinc-800 pt-6 prose prose-zinc dark:prose-invert max-w-none text-sm">
                     {!! nl2br($product->description) !!}
