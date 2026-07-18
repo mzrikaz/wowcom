@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\Services\ProductServiceInterface;
+use App\Jobs\GenerateProductContentJob;
 use App\Models\Product;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -39,7 +40,11 @@ class ProductService implements ProductServiceInterface
             $data['regular_price'] = null;
         }
 
-        return Product::create($data);
+        $product = Product::create($data);
+
+        GenerateProductContentJob::dispatch($product->id);
+
+        return $product;
     }
 
     /**

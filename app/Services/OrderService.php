@@ -88,18 +88,20 @@ class OrderService implements OrderServiceInterface
     }
 
     /**
-     * @param  array{search?: string, status?: string, perPage?: int}  $filters
+     * @param  array{search?: string, status?: string, sortField?: string, sortDirection?: string, perPage?: int}  $filters
      */
     public function list(array $filters = []): LengthAwarePaginator
     {
         $search = $filters['search'] ?? '';
         $status = $filters['status'] ?? '';
+        $sortField = $filters['sortField'] ?? 'created_at';
+        $sortDirection = $filters['sortDirection'] ?? 'desc';
         $perPage = $filters['perPage'] ?? 20;
 
         return Order::with('user')
             ->when($search, fn ($q) => $q->where('order_number', 'like', "%{$search}%"))
             ->when($status, fn ($q) => $q->where('status', $status))
-            ->orderByDesc('created_at')
+            ->orderBy($sortField, $sortDirection)
             ->paginate($perPage);
     }
 

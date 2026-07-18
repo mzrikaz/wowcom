@@ -18,8 +18,14 @@
                     <flux:sidebar.item icon="package" :href="route('products.index')" :current="request()->routeIs('products.index')" wire:navigate>
                         {{ __('Products') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="sparkles" :href="route('products.content-jobs')" :current="request()->routeIs('products.content-jobs')" wire:navigate>
+                        {{ __('Content Jobs') }}
+                    </flux:sidebar.item>
                     <flux:sidebar.item icon="folder" :href="route('collections.index')" :current="request()->routeIs('collections.index')" wire:navigate>
                         {{ __('Collections') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="shopping-bag" :href="route('orders.index')" :current="request()->routeIs('orders.index', 'orders.view')" wire:navigate>
+                        {{ __('Orders') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>

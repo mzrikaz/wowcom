@@ -3,6 +3,7 @@
 use App\Livewire\Products\ManageProducts;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 test('product can be mass-assigned', function () {
@@ -72,6 +73,8 @@ test('user can sort products', function () {
 });
 
 test('user can create a product', function () {
+    Queue::fake();
+
     $user = User::factory()->create();
 
     $this->actingAs($user);

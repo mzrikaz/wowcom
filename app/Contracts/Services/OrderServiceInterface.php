@@ -23,7 +23,7 @@ interface OrderServiceInterface
     public function updatePaymentStatus(Order $order, PaymentStatus $status): Order;
 
     /**
-     * @param  array{search?: string, status?: string, perPage?: int}  $filters
+     * @param  array{search?: string, status?: string, sortField?: string, sortDirection?: string, perPage?: int}  $filters
      */
     public function list(array $filters = []): LengthAwarePaginator;
 }
